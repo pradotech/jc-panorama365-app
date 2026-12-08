@@ -154,31 +154,41 @@ export function WeatherCard({ weather, loading }: { weather: WeatherData | null;
 
             {upcoming.length > 0 ? (
               <View className="border-t border-navy-100 pt-2.5">
-                <View className="mb-2 flex-row items-center gap-1.5">
+                <View className="mb-2.5 flex-row items-center gap-1.5">
                   <Calendar size={12} color={colors.accent} />
                   <Text className="font-inter-bold text-[10px] uppercase tracking-wider text-navy-500">Próximos Dias</Text>
                 </View>
-                {upcoming.map((day, i) => (
-                  <View
-                    key={day.date}
-                    className={`flex-row items-center justify-between gap-2 py-1.5 ${i > 0 ? 'border-t border-navy-50' : ''}`}
-                  >
-                    <Text className="w-16 font-inter-semibold text-[11px] text-navy-800">{day.dayLabel}</Text>
-                    <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
-                      <WeatherIcon type={day.iconType} size={16} />
+                <View className="flex-row gap-1.5">
+                  {upcoming.map((day) => (
+                    <View
+                      key={day.date}
+                      className="min-w-0 flex-1 items-center rounded-xl border border-navy-100 bg-navy-50/70 px-1 py-2"
+                    >
+                      <Text
+                        className="font-inter-bold text-[10px] text-navy-800"
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                      >
+                        {day.dayLabel}
+                      </Text>
+                      <View className="my-1.5">
+                        <WeatherIcon type={day.iconType} size={18} />
+                      </View>
+                      <View className="flex-row items-baseline gap-0.5">
+                        <Text className="font-mono text-[11px] font-bold text-navy-950">{day.tempMax}°</Text>
+                        <Text className="font-mono text-[10px] text-navy-400">{day.tempMin}°</Text>
+                      </View>
                       {day.rainProbability >= 25 ? (
-                        <View className="flex-row items-center gap-0.5 rounded bg-blue-50 px-1">
+                        <View className="mt-1.5 w-full flex-row items-center justify-center gap-0.5 rounded-md bg-blue-50 py-0.5">
                           <Droplets size={8} color={colors.blue600} />
-                          <Text className="font-inter-semibold text-[9px] text-blue-600">{day.rainProbability}%</Text>
+                          <Text className="font-inter-semibold text-[9px] text-blue-600" numberOfLines={1} adjustsFontSizeToFit>
+                            {day.rainProbability}%
+                          </Text>
                         </View>
                       ) : null}
                     </View>
-                    <View className="flex-row items-center gap-1.5">
-                      <Text className="font-mono text-[11px] font-bold text-navy-900">{day.tempMax}°</Text>
-                      <Text className="font-mono text-[10px] text-navy-400">{day.tempMin}°</Text>
-                    </View>
-                  </View>
-                ))}
+                  ))}
+                </View>
               </View>
             ) : null}
 

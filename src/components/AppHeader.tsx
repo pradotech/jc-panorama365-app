@@ -9,7 +9,7 @@ import { colors, shadows } from '@/constants/theme';
 
 const logo = require('../../assets/images/logo-full.jpg') as number;
 const LOGO_RATIO = 949 / 283;
-const LOGO_HEIGHT = 44;
+const LOGO_HEIGHT = 76;
 
 /** Cabeçalho do portal: barra da data + logo + busca + menu de editorias. */
 export function AppHeader({ canGoBack = false }: { canGoBack?: boolean }) {
@@ -43,7 +43,7 @@ export function AppHeader({ canGoBack = false }: { canGoBack?: boolean }) {
 
       {/* Barra do logo */}
       <View className="border-b border-navy-100">
-        <View className="flex-row items-center justify-between px-4 py-3">
+        <View className="flex-row items-center justify-between px-4 py-4">
           <View className="flex-row items-center gap-1">
             {canGoBack ? (
               <Pressable onPress={() => router.back()} hitSlop={10} className="-ml-2 rounded-lg p-1 active:bg-navy-50" accessibilityLabel="Voltar">
@@ -83,6 +83,46 @@ export function AppHeader({ canGoBack = false }: { canGoBack?: boolean }) {
           </View>
         ) : null}
       </View>
+
+      {/* Barra horizontal de editorias (igual à versão web) */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName="flex-row items-center gap-2 px-4 py-2.5"
+        className="bg-white"
+      >
+        <Pressable
+          onPress={() => router.dismissTo('/')}
+          className={`flex-row items-center rounded-full px-4 py-1.5 ${
+            pathname === '/' ? 'bg-accent-500' : 'bg-navy-50 active:bg-navy-100'
+          }`}
+        >
+          <Text className={`font-inter-semibold text-xs ${pathname === '/' ? 'text-white' : 'text-navy-800'}`}>
+            Início
+          </Text>
+        </Pressable>
+
+        {categories
+          .filter((c) => c.id !== 'colunistas')
+          .map((cat) => {
+            const Icon = cat.icon;
+            const isActive = pathname === `/categoria/${cat.slug}`;
+            return (
+              <Pressable
+                key={cat.id}
+                onPress={() => router.push({ pathname: '/categoria/[slug]', params: { slug: cat.slug } })}
+                className={`flex-row items-center gap-1.5 rounded-full px-3.5 py-1.5 ${
+                  isActive ? 'bg-accent-500' : 'bg-navy-50 active:bg-navy-100'
+                }`}
+              >
+                <Icon size={14} color={isActive ? colors.white : cat.color} />
+                <Text className={`font-inter-semibold text-xs ${isActive ? 'text-white' : 'text-navy-800'}`}>
+                  {cat.name}
+                </Text>
+              </Pressable>
+            );
+          })}
+      </ScrollView>
 
       {/* Menu de editorias (equivalente ao menu mobile do portal) */}
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>

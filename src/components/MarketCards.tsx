@@ -1,6 +1,6 @@
-import { ArrowDownRight, ArrowUpRight, BarChart2, DollarSign, Minus, TrendingDown, TrendingUp } from 'lucide-react-native';
+import { BarChart2, DollarSign, Minus, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { Text, View } from 'react-native';
-import { CardFooter, CardHeader, CardLoading, Stat, formatDateTime } from '@/components/WeatherCard';
+import { CardFooter, CardHeader, CardLoading, formatDateTime } from '@/components/WeatherCard';
 import { colors, gradients, shadows } from '@/constants/theme';
 import type { DollarResult, StocksResult } from '@/types/market';
 
@@ -24,7 +24,6 @@ function trendColors(value: number | undefined) {
 export function DollarCard({ dollar, loading }: { dollar: DollarResult | null; loading: boolean }) {
   const rate = dollar?.rate;
   const t = trendColors(rate?.changePercent);
-  const variation = rate?.variation ?? 0;
 
   return (
     <View className="w-full overflow-hidden rounded-2xl border border-navy-100 bg-white" style={shadows.card}>
@@ -34,47 +33,28 @@ export function DollarCard({ dollar, loading }: { dollar: DollarResult | null; l
         tag="USD / BRL"
         gradient={gradients.dollar}
       />
-      <View className="p-3.5">
+      <View className="p-4">
         {loading && !rate ? (
           <CardLoading label="Carregando cotação do dólar..." />
         ) : !rate ? (
           <CardLoading label="Cotação indisponível no momento." />
         ) : (
           <View>
-            <View className="mb-2.5 flex-row flex-wrap items-end justify-between gap-1.5">
+            <View className="mb-1 flex-row flex-wrap items-center justify-between gap-2">
               <View>
-                <Text className="mb-0.5 font-inter-semibold text-[10px] uppercase tracking-wider text-navy-400">
+                <Text className="mb-1 font-inter-semibold text-[11px] uppercase tracking-wider text-navy-400">
                   Dólar Comercial
                 </Text>
-                <Text className="font-mono text-xl font-black tracking-tight text-navy-950">{formatBRL(rate.bidPrice, 3, 4)}</Text>
+                <Text className="font-mono text-2xl font-black tracking-tight text-navy-950">{formatBRL(rate.bidPrice, 3, 4)}</Text>
               </View>
-              <View className={`flex-row items-center gap-1 rounded-lg px-2 py-0.5 ${t.bg}`}>
+              <View className={`flex-row items-center gap-1 rounded-lg px-2.5 py-1 ${t.bg}`}>
                 <t.Icon size={13} color={t.color} strokeWidth={2.5} />
-                <Text className={`font-inter-bold text-[11px] ${t.text}`}>{formatPercent(rate.changePercent)}</Text>
+                <Text className={`font-inter-bold text-xs ${t.text}`}>{formatPercent(rate.changePercent)}</Text>
               </View>
-            </View>
-
-            <View className="flex-row rounded-xl border border-navy-100 bg-navy-50 px-2 py-2">
-              <Stat
-                icon={<ArrowUpRight size={10} color={colors.emerald600} />}
-                label="Máx."
-                value={rate.high.toFixed(3).replace('.', ',')}
-              />
-              <Stat
-                icon={<ArrowDownRight size={10} color={colors.rose600} />}
-                label="Mín."
-                value={rate.low.toFixed(3).replace('.', ',')}
-                bordered
-              />
-              <Stat
-                label="Oscilação"
-                value={`${variation > 0 ? '+' : ''}R$ ${Math.abs(variation).toFixed(3).replace('.', ',')}`}
-                valueClassName={t.text}
-              />
             </View>
 
             <CardFooter
-              left={rate.source ?? 'Banco Central / Câmbio'}
+              left={rate.source ?? 'Investing.com / DolarApi'}
               right={`Atualizado em ${formatDateTime(rate.updatedAt || dollar?.lastUpdated)}`}
             />
           </View>
@@ -102,29 +82,41 @@ export function StocksCard({ stocks, loading }: { stocks: StocksResult | null; l
         ) : items.length === 0 ? (
           <CardLoading label="Cotações indisponíveis no momento." />
         ) : (
-          items.map((stock, i) => {
-            const t = trendColors(stock.changePercent);
-            return (
-              <View
-                key={stock.symbol}
-                className={`flex-row items-center justify-between gap-2 px-1.5 py-2 ${i > 0 ? 'border-t border-navy-50' : ''}`}
-              >
-                <View className="min-w-0 flex-1">
-                  <Text className="font-inter-bold text-xs tracking-tight text-navy-950">{stock.symbol}</Text>
-                  <Text className="font-inter text-[10px] text-navy-400" numberOfLines={1}>
+          <View className="flex-row gap-1.5">
+            {items.map((stock) => {
+              const t = trendColors(stock.changePercent);
+              return (
+                <View
+                  key={stock.symbol}
+                  className="min-w-0 flex-1 items-center rounded-xl border border-navy-100 bg-navy-50/70 px-1.5 py-2.5"
+                >
+                  <Text className="font-inter-bold text-xs tracking-tight text-navy-950" numberOfLines={1}>
+                    {stock.symbol}
+                  </Text>
+                  <Text className="mt-0.5 font-inter text-[10px] text-navy-400" numberOfLines={1}>
                     {stock.shortName}
                   </Text>
-                </View>
-                <View className="items-end">
-                  <Text className="font-mono text-xs font-bold text-navy-900">{formatBRL(stock.price)}</Text>
-                  <View className={`flex-row items-center gap-0.5 rounded px-1.5 py-0.5 ${t.bg}`}>
+                  <Text
+                    className="mt-1.5 font-mono text-xs font-extrabold text-navy-950"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {formatBRL(stock.price)}
+                  </Text>
+                  <View className={`mt-1.5 w-full flex-row items-center justify-center gap-0.5 rounded-md px-1 py-1 ${t.bg}`}>
                     <t.Icon size={10} color={t.color} strokeWidth={2.5} />
-                    <Text className={`font-inter-semibold text-[10px] ${t.text}`}>{formatPercent(stock.changePercent)}</Text>
+                    <Text
+                      className={`font-inter-bold text-[10px] ${t.text}`}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
+                      {formatPercent(stock.changePercent)}
+                    </Text>
                   </View>
                 </View>
-              </View>
-            );
-          })
+              );
+            })}
+          </View>
         )}
         <CardFooter
           left="B3 • Bovespa"

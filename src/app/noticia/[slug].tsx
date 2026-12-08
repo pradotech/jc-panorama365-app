@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, ArrowRight, Clock, Share2, User } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, Clock, Share2, ThumbsDown, ThumbsUp, User } from 'lucide-react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { ArticleContent } from '@/components/ArticleContent';
 import { Avatar } from '@/components/Avatar';
@@ -16,6 +16,7 @@ import { useNewsContext } from '@/context/NewsContext';
 import { getArticleImages } from '@/lib/newsUtils';
 import { recordNewsView } from '@/services/analyticsService';
 import { fetchNewsBySlug, selectRelated } from '@/services/newsService';
+import { getUserReaction, toggleReaction, type ReactionType } from '@/services/reactionService';
 import { shareArticle } from '@/services/shareService';
 import type { News } from '@/types/news';
 
@@ -70,6 +71,34 @@ export default function ArticleScreen() {
   const [fetched, setFetched] = useState<News | null>(null);
   const [fetching, setFetching] = useState(false);
   const article = fromList ?? fetched;
+  const [userReaction, setUserReaction] = useState<ReactionType | null>(null);
+  const [reactionFeedback, setReactionFeedback] = useState(false);
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (article?.id) {
+      setUserReaction(getUserReaction(article.id));
+    }
+  }, [article?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
+
+  const handleReaction = async (type: ReactionType) => {
+    if (!article?.id) return;
+    const res = await toggleReaction(article.id, type);
+    setUserReaction(res.reaction);
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    if (res.reaction) {
+      setReactionFeedback(true);
+      feedbackTimerRef.current = setTimeout(() => setReactionFeedback(false), 3000);
+    } else {
+      setReactionFeedback(false);
+    }
+  };
 
   // Matéria ainda não está na lista (ex.: aberta por push) → busca direta
   useEffect(() => {
@@ -190,8 +219,56 @@ export default function ArticleScreen() {
         ) : null}
 
         {/* Conteúdo */}
-        <View className="mb-8 rounded-2xl border border-navy-100 bg-white p-6" style={shadows.card}>
+        <View className="mb-6 rounded-2xl border border-navy-100 bg-white p-6" style={shadows.card}>
           {article.content ? <ArticleContent html={cleanArticleContent(article.content)} horizontalInset={H_PADDING + 24} /> : null}
+        </View>
+
+        {/* Avaliação da matéria (Gostei / Não gostei) */}
+        <View className="mb-8 items-center rounded-2xl border border-navy-100 bg-white p-5" style={shadows.card}>
+          <Text className="text-center font-inter-bold text-base text-navy-900">
+            O que você achou desta matéria?
+          </Text>
+          <Text className="mt-1 text-center font-inter text-xs text-navy-500">
+            {reactionFeedback
+              ? '✨ Obrigado pela sua avaliação!'
+              : 'Sua opinião ajuda a melhorar a qualidade do nosso jornalismo.'}
+          </Text>
+
+          <View className="mt-4 flex-row items-center justify-center gap-3">
+            <Pressable
+              onPress={() => void handleReaction('like')}
+              className={`flex-row items-center gap-2 rounded-xl px-4 py-2.5 active:opacity-90 ${
+                userReaction === 'like' ? 'bg-blue-600' : 'bg-navy-50 active:bg-navy-100'
+              }`}
+              accessibilityLabel="Gostei desta notícia"
+            >
+              <ThumbsUp
+                size={16}
+                color={userReaction === 'like' ? colors.white : colors.navy700}
+                fill={userReaction === 'like' ? colors.white : 'transparent'}
+              />
+              <Text className={`font-inter-bold text-sm ${userReaction === 'like' ? 'text-white' : 'text-navy-700'}`}>
+                Gostei
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => void handleReaction('dislike')}
+              className={`flex-row items-center gap-2 rounded-xl px-4 py-2.5 active:opacity-90 ${
+                userReaction === 'dislike' ? 'bg-rose-600' : 'bg-navy-50 active:bg-navy-100'
+              }`}
+              accessibilityLabel="Não gostei desta notícia"
+            >
+              <ThumbsDown
+                size={16}
+                color={userReaction === 'dislike' ? colors.white : colors.navy700}
+                fill={userReaction === 'dislike' ? colors.white : 'transparent'}
+              />
+              <Text className={`font-inter-bold text-sm ${userReaction === 'dislike' ? 'text-white' : 'text-navy-700'}`}>
+                Não gostei
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         {/* Bloco do colunista / autor */}

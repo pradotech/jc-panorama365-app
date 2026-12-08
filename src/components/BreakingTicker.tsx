@@ -1,7 +1,6 @@
 import { Link } from 'expo-router';
-import { Zap } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { colors } from '@/constants/theme';
 import type { News } from '@/types/news';
 
@@ -67,12 +66,13 @@ export function BreakingTicker({ items }: { items: News[] }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.badge}>
-        <Zap size={13} color="#fff" />
-        <Text style={styles.badgeText}>Últimas</Text>
-      </View>
-
-      <View style={styles.marqueeTrack}>
+      <ScrollView
+        horizontal
+        scrollEnabled={false}
+        showsHorizontalScrollIndicator={false}
+        style={styles.marqueeTrack}
+        contentContainerStyle={styles.marqueeContent}
+      >
         <Animated.View
           style={[
             styles.animatedStrip,
@@ -90,7 +90,7 @@ export function BreakingTicker({ items }: { items: News[] }) {
             <TickerItems items={items} />
           </View>
         </Animated.View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -103,27 +103,12 @@ const styles = StyleSheet.create({
     height: 38,
     overflow: 'hidden',
   },
-  badge: {
-    zIndex: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    height: '100%',
-    backgroundColor: colors.breakingDark,
-  },
-  badgeText: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 11,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    color: '#FFFFFF',
-  },
   marqueeTrack: {
     flex: 1,
     height: '100%',
-    overflow: 'hidden',
-    justifyContent: 'center',
+  },
+  marqueeContent: {
+    alignItems: 'center',
   },
   animatedStrip: {
     flexDirection: 'row',

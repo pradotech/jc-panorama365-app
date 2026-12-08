@@ -1,4 +1,3 @@
-import { Clock } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { BreakingTicker } from '@/components/BreakingTicker';
@@ -24,8 +23,19 @@ export default function HomeScreen() {
     const featured = selectFeatured(news);
     const home = selectHome(news);
 
+    const displayedIds = new Set<string>();
+    const mainFeatured = featured[0];
+    if (mainFeatured) displayedIds.add(mainFeatured.id);
+
+    const secondaryFeatured = featured.slice(1, 4).filter((a) => !displayedIds.has(a.id));
+    for (const a of secondaryFeatured) displayedIds.add(a.id);
+
+    const latest = home.filter((a) => !displayedIds.has(a.id)).slice(0, 12);
+    for (const a of latest) displayedIds.add(a.id);
+
     const byCategory: Record<string, News[]> = {};
     for (const article of home) {
+      if (displayedIds.has(article.id)) continue;
       const cat = isColumnistArticle(article) ? 'colunistas' : article.category;
       (byCategory[cat] ??= []).push(article);
     }
@@ -37,9 +47,9 @@ export default function HomeScreen() {
 
     return {
       home,
-      mainFeatured: featured[0],
-      secondaryFeatured: featured.slice(1, 4),
-      latest: home.slice(0, 12),
+      mainFeatured,
+      secondaryFeatured,
+      latest,
       columnistArticles: home.filter(isColumnistArticle),
       byCategory,
       topCategories,
@@ -55,7 +65,11 @@ export default function HomeScreen() {
     >
       <BreakingTicker items={data.home.slice(0, 8)} />
 
-      <View className="px-4 py-6">
+      <View className="px-4 py-5">
+        <View className="mb-6">
+          <MarketOverview />
+        </View>
+
         {data.mainFeatured ? (
           <View className="mb-8">
             <FeaturedNews article={data.mainFeatured} />
@@ -72,19 +86,6 @@ export default function HomeScreen() {
 
         {data.latest.length > 0 ? (
           <View className="mb-12">
-            <View className="mb-5 flex-row items-center justify-between border-b border-navy-100 pb-3">
-              <View className="flex-row items-center gap-2.5">
-                <View className="h-6 w-1.5 rounded-full bg-red-600" />
-                <Clock size={20} color={colors.red600} />
-                <Text className="font-inter-bold text-lg tracking-tight text-navy-950">Últimas Notícias</Text>
-              </View>
-              <Text className="font-inter-semibold text-xs uppercase tracking-wider text-navy-400">Mais Recentes</Text>
-            </View>
-
-            <View className="mb-6">
-              <MarketOverview />
-            </View>
-
             <View className="gap-4">
               {data.latest.map((a) => (
                 <NewsCard key={a.id} article={a} variant="compact" />
